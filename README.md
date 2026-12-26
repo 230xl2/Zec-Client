@@ -10,6 +10,10 @@ An independent, code-led Zcash toolkit: inspect public mainnet data, check addre
 
 [Website](https://zecclient.fun) · [GitHub](https://github.com/230xl2/Zec-Client) · [X](https://x.com/230xl2)
 
+```
+CA: E6LZCrWqJTCG9ap3hFe956PRNkMgZ2Jyx2Btx3fBpump
+```
+
 ## What is included
 
 - **Client** (`/client`): fetch recent Zcash headers and check consecutive heights and reported hashes against their compact difficulty targets.
@@ -87,14 +91,7 @@ docs/images/           README logo and banner
 
 Asset pointer imports are preserved, with their `url` fields changed in this export to `/media/...`. Every pointer's original media is included locally, including previous unused artwork, so the package does not depend on Lovable's asset proxy to display images. This export does not change the running Lovable project's asset configuration.
 
-## Upload this ZIP to your GitHub repository
 
-1. Extract `Zec-Client-source_v2.zip` on your computer.
-2. Open `https://github.com/230xl2/Zec-Client` and choose **Add file → Upload files**.
-3. Upload the **contents** of the extracted `Zec-Client` folder, not the ZIP or an extra enclosing folder. Keep `src`, `public`, `docs`, `package.json`, `bun.lock` and the configuration files at the repository root.
-4. Commit the upload. For a large upload, use Git or GitHub Desktop instead of the browser uploader.
-
-Existing repository files are not automatically removed by uploading matching names. Review any old files before merging the source. This archive has no `.git` history, installed dependencies, build output, credentials or private workspace metadata. It includes hidden source formatting files and `.gitignore`; enable hidden-file visibility if your file picker hides them. No repository upload or Git sync connection was performed for you.
 
 ## Links and license
 
