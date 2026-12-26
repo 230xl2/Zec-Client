@@ -1,6 +1,6 @@
 export type ToolInfo = {
-  id: "client" | "shield" | "scan" | "fee" | "convert" | "halving" | "mcp";
-  path: "/client" | "/shield" | "/scan" | "/fee" | "/convert" | "/halving" | "/mcp-console";
+  id: "client" | "shield" | "scan" | "fee" | "convert" | "halving" | "supply" | "mining" | "pay" | "mcp";
+  path: "/client" | "/shield" | "/scan" | "/fee" | "/convert" | "/halving" | "/supply" | "/mining" | "/pay" | "/mcp-console";
   name: string;
   body: string;
   status: string;
@@ -48,6 +48,27 @@ export const TOOL_BY_ID = {
     name: "Zec Halving",
     body: "See the current block reward, how many blocks are left until it halves, and roughly when that will happen.",
     status: "Countdown works now · live block height",
+  },
+  supply: {
+    id: "supply",
+    path: "/supply",
+    name: "Zec Supply",
+    body: "See how much ZEC exists so far, how much of the 21 million cap is left to be mined, and how fast new coins are being created.",
+    status: "Supply count works now · live block height",
+  },
+  mining: {
+    id: "mining",
+    path: "/mining",
+    name: "Zec Mining",
+    body: "Enter a hashrate to see your share of the network and what it would be expected to earn per day at the live reward and price.",
+    status: "Calculator works now · live hashrate and price",
+  },
+  pay: {
+    id: "pay",
+    path: "/pay",
+    name: "Zec Pay",
+    body: "Build a payment request link for any Zcash address, with an amount and a memo. Wallets that support payment links fill in the payment for the sender.",
+    status: "Link builder works now · ZIP 321 format",
   },
   mcp: {
     id: "mcp",

@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { inspectAddress } from "@/lib/zcash-address";
 import { checkHeaders, fetchRecentHeaders, formatZec, lookup } from "@/lib/zcash-chain";
 import { MCP_TOOLS, buildRequest, callTool } from "@/lib/mcp-tools";
-import type { ZcashStats } from "@/lib/zcash-stats";
+import { fetchZcashStats } from "@/lib/zcash-stats";
 
 const int = new Intl.NumberFormat("en-US");
 const short = (hash: string) => `${hash.slice(0, 10)}…${hash.slice(-6)}`;
@@ -226,12 +226,13 @@ export function ScanPanel() {
     search.mutate(query);
   };
 
-  const useLatest = () => {
-    const height = client.getQueryData<ZcashStats>(["zcash-stats"])?.height;
-    if (!height) return;
-    setQuery(String(height));
-    search.mutate(String(height));
-  };
+  const latest = useMutation({
+    mutationFn: () => client.fetchQuery({ queryKey: ["zcash-stats"], queryFn: fetchZcashStats, staleTime: 45_000 }),
+    onSuccess: (stats) => {
+      setQuery(String(stats.height));
+      search.mutate(String(stats.height));
+    },
+  });
 
   return (
     <Frame file="scan / lookup" note="mainnet">
@@ -250,9 +251,10 @@ export function ScanPanel() {
           Look up
         </Button>
       </form>
-      <button type="button" className={quietClass} onClick={useLatest}>
+      <button type="button" className={quietClass} onClick={() => latest.mutate()} disabled={latest.isPending}>
         Use the latest block
       </button>
+      {latest.isError ? <Problem>{message(latest.error)}</Problem> : null}
       {search.isError ? <Problem>{message(search.error)}</Problem> : null}
       {result?.kind === "invalid" ? <Problem>{result.reason}</Problem> : null}
       {result?.kind === "not-found" ? (

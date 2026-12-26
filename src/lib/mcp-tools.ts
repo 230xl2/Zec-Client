@@ -4,6 +4,20 @@ import { checkHeaders, fetchRecentHeaders, lookup } from "./zcash-chain";
 import { estimateFee, parseFeeShape } from "./zcash-fee";
 import { halvingStatus } from "./zcash-halving";
 import { zatoshiToZec } from "./zcash-units";
+import { supplyStatus } from "./zcash-supply";
+import { estimateMining, parseHashrate } from "./zcash-mining";
+import { buildPaymentUri, type PaymentInput } from "./zcash-payment";
+
+/** Reads "address, amount, memo": the amount and memo are optional, and the memo may contain commas. */
+export function parsePaymentText(text: string): PaymentInput {
+  const [address = "", amount = "", ...memo] = text.split(",");
+  const memoText = memo.join(",").trim();
+  return {
+    address: address.trim(),
+    ...(amount.trim() ? { amount: amount.trim() } : {}),
+    ...(memoText ? { memo: memoText } : {}),
+  };
+}
 
 /** The tools Zec MCP offers, described the way the Model Context Protocol lists them. */
 export type McpTool = {
@@ -79,6 +93,47 @@ export const MCP_TOOLS: McpTool[] = [
     run: async () => {
       const stats = await fetchZcashStats();
       return halvingStatus(stats.height, stats.fetchedAt);
+    },
+  },
+  {
+    name: "zcash_supply",
+    description: "How much ZEC has been issued so far and how much of the 21 million cap is left.",
+    run: async () => supplyStatus((await fetchZcashStats()).height),
+  },
+  {
+    name: "zcash_mining_estimate",
+    description: "Expected ZEC and dollars per day for a hashrate, against the live network.",
+    argument: { name: "hashrate_sols", description: "Your hashrate in Sol/s, such as 500, 120k or 1.5M", example: "120k" },
+    toArguments: (text) => {
+      try {
+        return { hashrate_sols: parseHashrate(text) };
+      } catch {
+        return { hashrate_sols: text };
+      }
+    },
+    run: async (text) => {
+      const stats = await fetchZcashStats();
+      return estimateMining({
+        hashrate: parseHashrate(text),
+        networkHashrate: stats.hashrate,
+        height: stats.height,
+        priceUsd: stats.priceUsd,
+      });
+    },
+  },
+  {
+    name: "zcash_payment_uri",
+    description: "Builds a ZIP 321 payment request link from an address, an amount and a memo.",
+    argument: {
+      name: "request",
+      description: "Address, then optionally an amount in ZEC and a memo, separated by commas",
+      example: "t1M5ccnjmHZzuW3YtkcR1qK9w1ePfyNHRQc, 0.5",
+    },
+    toArguments: (text) => ({ ...parsePaymentText(text) }),
+    run: async (text) => {
+      const request = await buildPaymentUri(parsePaymentText(text));
+      if (!request.valid) throw new Error(request.reason);
+      return request;
     },
   },
 ];

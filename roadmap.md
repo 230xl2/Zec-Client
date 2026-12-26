@@ -8,3 +8,6 @@
 - [x] Zec MCP: public /mcp endpoint (no login) configured with six tools; live for external agents once the app is published.
 - [x] Zec Fee, Zec Convert and Zec Halving added, each on its own page; fee and halving also offered to agents.
 - [x] Discord and Telegram links removed at the owner's request.
+- [x] Zec Supply, Zec Mining and Zec Pay added (ten tools); all three also offered to agents (nine agent tools).
+- [x] Whitepaper page added, with print / save as PDF.
+- [x] Fixes: "Use the latest block" works before figures load; converter reads .5 and 5.; outdated "four tools" home copy.

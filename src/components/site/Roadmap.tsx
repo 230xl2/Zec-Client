@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-const ROADMAP = [
+export const ROADMAP = [
   { id: "M0", title: "Design and spec", body: "Architecture, scope and test plan, written in the open." },
   { id: "M1", title: "Header sync", body: "Connect to peers and follow the best chain of headers." },
   { id: "M2", title: "Transparent validation", body: "Check transparent transactions and block rules in full." },
@@ -8,7 +8,7 @@ const ROADMAP = [
   { id: "M4", title: "Wallet interface", body: "Serve compact blocks to light wallets." },
   { id: "M5", title: "Mainnet ready", body: "Independent review and long-running tests against mainnet." },
 ];
-const CURRENT_STAGE = 0;
+export const CURRENT_STAGE = 0;
 
 export function Roadmap() {
   return (

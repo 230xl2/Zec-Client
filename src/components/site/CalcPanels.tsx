@@ -9,10 +9,10 @@ import { convert, zatoshiToZec, type Unit } from "@/lib/zcash-units";
 import { Facts, Frame, Problem, fieldClass, quietClass } from "./Toolbench";
 
 const int = new Intl.NumberFormat("en-US");
-const usd = (value: number) =>
+export const usd = (value: number) =>
   `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: value < 1 ? 4 : 2 })}`;
 
-const statsQuery = { queryKey: ["zcash-stats"], queryFn: fetchZcashStats, staleTime: 45_000, retry: 1 } as const;
+export const statsQuery = { queryKey: ["zcash-stats"], queryFn: fetchZcashStats, staleTime: 45_000, retry: 1 } as const;
 
 type FeeText = Record<keyof FeeShape, string>;
 

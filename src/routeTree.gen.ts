@@ -17,11 +17,15 @@ import { Route as HalvingRouteImport } from './routes/halving'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as McpConsoleRouteImport } from './routes/mcp-console'
+import { Route as MiningRouteImport } from './routes/mining'
 import { Route as NetworkRouteImport } from './routes/network'
+import { Route as PayRouteImport } from './routes/pay'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as ShieldRouteImport } from './routes/shield'
+import { Route as SupplyRouteImport } from './routes/supply'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as WhitepaperRouteImport } from './routes/whitepaper'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 
 const IndexRoute = IndexRouteImport.update({
@@ -64,9 +68,19 @@ const McpConsoleRoute = McpConsoleRouteImport.update({
   path: '/mcp-console',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MiningRoute = MiningRouteImport.update({
+  id: '/mining',
+  path: '/mining',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NetworkRoute = NetworkRouteImport.update({
   id: '/network',
   path: '/network',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayRoute = PayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoadmapRoute = RoadmapRouteImport.update({
@@ -84,9 +98,19 @@ const ShieldRoute = ShieldRouteImport.update({
   path: '/shield',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupplyRoute = SupplyRouteImport.update({
+  id: '/supply',
+  path: '/supply',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhitepaperRoute = WhitepaperRouteImport.update({
+  id: '/whitepaper',
+  path: '/whitepaper',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -105,11 +129,15 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/mcp-console': typeof McpConsoleRoute
+  '/mining': typeof MiningRoute
   '/network': typeof NetworkRoute
+  '/pay': typeof PayRoute
   '/roadmap': typeof RoadmapRoute
   '/scan': typeof ScanRoute
   '/shield': typeof ShieldRoute
+  '/supply': typeof SupplyRoute
   '/tools': typeof ToolsRoute
+  '/whitepaper': typeof WhitepaperRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
 }
 export interface FileRoutesByTo {
@@ -121,11 +149,15 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/mcp-console': typeof McpConsoleRoute
+  '/mining': typeof MiningRoute
   '/network': typeof NetworkRoute
+  '/pay': typeof PayRoute
   '/roadmap': typeof RoadmapRoute
   '/scan': typeof ScanRoute
   '/shield': typeof ShieldRoute
+  '/supply': typeof SupplyRoute
   '/tools': typeof ToolsRoute
+  '/whitepaper': typeof WhitepaperRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
 }
 export interface FileRoutesById {
@@ -138,11 +170,15 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/mcp-console': typeof McpConsoleRoute
+  '/mining': typeof MiningRoute
   '/network': typeof NetworkRoute
+  '/pay': typeof PayRoute
   '/roadmap': typeof RoadmapRoute
   '/scan': typeof ScanRoute
   '/shield': typeof ShieldRoute
+  '/supply': typeof SupplyRoute
   '/tools': typeof ToolsRoute
+  '/whitepaper': typeof WhitepaperRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
 }
 export interface FileRouteTypes {
@@ -156,11 +192,15 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/mcp'
     | '/mcp-console'
+    | '/mining'
     | '/network'
+    | '/pay'
     | '/roadmap'
     | '/scan'
     | '/shield'
+    | '/supply'
     | '/tools'
+    | '/whitepaper'
     | '/.well-known/oauth-protected-resource'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -172,11 +212,15 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/mcp'
     | '/mcp-console'
+    | '/mining'
     | '/network'
+    | '/pay'
     | '/roadmap'
     | '/scan'
     | '/shield'
+    | '/supply'
     | '/tools'
+    | '/whitepaper'
     | '/.well-known/oauth-protected-resource'
   id:
     | '__root__'
@@ -188,11 +232,15 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/mcp'
     | '/mcp-console'
+    | '/mining'
     | '/network'
+    | '/pay'
     | '/roadmap'
     | '/scan'
     | '/shield'
+    | '/supply'
     | '/tools'
+    | '/whitepaper'
     | '/.well-known/oauth-protected-resource'
   fileRoutesById: FileRoutesById
 }
@@ -205,11 +253,15 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   McpRoute: typeof McpRoute
   McpConsoleRoute: typeof McpConsoleRoute
+  MiningRoute: typeof MiningRoute
   NetworkRoute: typeof NetworkRoute
+  PayRoute: typeof PayRoute
   RoadmapRoute: typeof RoadmapRoute
   ScanRoute: typeof ScanRoute
   ShieldRoute: typeof ShieldRoute
+  SupplyRoute: typeof SupplyRoute
   ToolsRoute: typeof ToolsRoute
+  WhitepaperRoute: typeof WhitepaperRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
 }
 
@@ -271,11 +323,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpConsoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mining': {
+      id: '/mining'
+      path: '/mining'
+      fullPath: '/mining'
+      preLoaderRoute: typeof MiningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/network': {
       id: '/network'
       path: '/network'
       fullPath: '/network'
       preLoaderRoute: typeof NetworkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay': {
+      id: '/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof PayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roadmap': {
@@ -299,11 +365,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShieldRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/supply': {
+      id: '/supply'
+      path: '/supply'
+      fullPath: '/supply'
+      preLoaderRoute: typeof SupplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools': {
       id: '/tools'
       path: '/tools'
       fullPath: '/tools'
       preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whitepaper': {
+      id: '/whitepaper'
+      path: '/whitepaper'
+      fullPath: '/whitepaper'
+      preLoaderRoute: typeof WhitepaperRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-protected-resource': {
@@ -325,11 +405,15 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   McpRoute: McpRoute,
   McpConsoleRoute: McpConsoleRoute,
+  MiningRoute: MiningRoute,
   NetworkRoute: NetworkRoute,
+  PayRoute: PayRoute,
   RoadmapRoute: RoadmapRoute,
   ScanRoute: ScanRoute,
   ShieldRoute: ShieldRoute,
+  SupplyRoute: SupplyRoute,
   ToolsRoute: ToolsRoute,
+  WhitepaperRoute: WhitepaperRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
 }

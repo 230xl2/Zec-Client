@@ -25,7 +25,10 @@ export function zatoshiToZec(zatoshi: number): string {
 
 /** `priceUsd` is the live price of one ZEC, or 0 when it is not known. */
 export function convert(amount: string, unit: Unit, priceUsd: number): Conversion {
-  const text = amount.replace(/[\s,$]/g, "");
+  const text = amount
+    .replace(/[\s,$]/g, "")
+    .replace(/^\./, "0.")
+    .replace(/^(\d+)\.$/, "$1");
   if (!text) return { valid: false, reason: "Enter an amount." };
   let zatoshi: number | null;
   if (unit === "zec") {

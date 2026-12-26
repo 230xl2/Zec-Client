@@ -12,7 +12,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <RightPanel />
       <MobileBar theme={theme} />
 
-      <div className="lg:pl-75 min-[1500px]:pr-85">
+      <div className="lg:pl-75 min-[1500px]:pr-85 print:pr-0! print:pl-0!">
         <main>{children}</main>
         <footer className="border-t">
           <div className="flex flex-col gap-4 px-5 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10">

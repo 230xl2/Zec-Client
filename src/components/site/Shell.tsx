@@ -9,6 +9,7 @@ import {
   Bot,
   Calculator,
   Code2,
+  Coins,
   FileCode2,
   Hourglass,
   LayoutGrid,
@@ -16,7 +17,10 @@ import {
   Map as MapIcon,
   Menu,
   Moon,
+  Pickaxe,
   ScanSearch,
+  ScrollText,
+  Send,
   Server,
   ShieldCheck,
   Sun,
@@ -37,6 +41,7 @@ const EXPLORE = [
   { to: "/network", label: "Network", icon: Activity },
   { to: "/how-it-works", label: "How it works", icon: FileCode2 },
   { to: "/roadmap", label: "Roadmap", icon: MapIcon },
+  { to: "/whitepaper", label: "Whitepaper", icon: ScrollText },
 ] as const;
 
 const TOOLS = [
@@ -46,6 +51,9 @@ const TOOLS = [
   { to: "/fee", label: "Zec Fee", icon: Calculator },
   { to: "/convert", label: "Zec Convert", icon: ArrowLeftRight },
   { to: "/halving", label: "Zec Halving", icon: Hourglass },
+  { to: "/supply", label: "Zec Supply", icon: Coins },
+  { to: "/mining", label: "Zec Mining", icon: Pickaxe },
+  { to: "/pay", label: "Zec Pay", icon: Send },
   { to: "/mcp-console", label: "Zec MCP", icon: Bot },
 ] as const;
 
@@ -201,7 +209,7 @@ function PanelArt({ className }: { className?: string }) {
 
 export function Sidebar({ theme }: { theme: Theme }) {
   return (
-    <aside className="panel-dots fixed inset-y-0 left-0 z-30 hidden w-75 overflow-y-auto bg-panel lg:block">
+    <aside className="panel-dots fixed inset-y-0 left-0 z-30 hidden w-75 overflow-y-auto bg-panel lg:block print:hidden">
       <PanelArt className="inset-x-0 bottom-0 h-[45%] opacity-10" />
       <NavContent theme={theme} />
     </aside>
@@ -211,7 +219,7 @@ export function Sidebar({ theme }: { theme: Theme }) {
 export function MobileBar({ theme }: { theme: Theme }) {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 bg-panel px-4 text-panel-foreground lg:hidden">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 bg-panel px-4 text-panel-foreground lg:hidden print:hidden">
       <Link to="/" className="flex min-w-0 items-center gap-2.5">
         <LogoMark className="size-8 shrink-0" />
         <span className="truncate font-display text-2xl">Zec Client</span>
@@ -244,7 +252,7 @@ export function RightPanel() {
   });
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-30 hidden w-85 overflow-hidden bg-panel text-panel-foreground min-[1500px]:block">
+    <aside className="fixed inset-y-0 right-0 z-30 hidden w-85 overflow-hidden bg-panel text-panel-foreground min-[1500px]:block print:hidden">
       <PanelArt className="inset-x-0 top-[52%] bottom-0 opacity-45" />
       <div className="relative z-10 p-8">
         <p className="label-caps text-[15px] text-panel-muted">// Mainnet</p>
@@ -254,7 +262,7 @@ export function RightPanel() {
           Tools
         </h2>
         <p className="mt-6 text-sm leading-relaxed text-panel-muted">
-          Seven tools that work in this page, on live Zcash data. An address you check never leaves
+          Ten tools that work in this page, on live Zcash data. An address you check never leaves
           your browser.
         </p>
         <Button
