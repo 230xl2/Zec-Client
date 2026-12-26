@@ -11,3 +11,5 @@
 - [x] Zec Supply, Zec Mining and Zec Pay added (ten tools); all three also offered to agents (nine agent tools).
 - [x] Whitepaper page added, with print / save as PDF.
 - [x] Fixes: "Use the latest block" works before figures load; converter reads .5 and 5.; outdated "four tools" home copy.
+- [x] Existing tools deepened: header timing and links into Scan; shareable Scan lookups with previous/next, transaction lists and outputs; address details; fee share of an amount; more units; halving schedule; supply at any height; mining costs and profit table; payment label and QR code; agent endpoint details in the console.
+- [x] Fixes: a brand-new block no longer shows as "nothing found" for five minutes; empty header answers no longer pass the checks; Pay reads amounts typed as "5."; previous/next tool navigation on every tool page.

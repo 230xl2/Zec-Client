@@ -11,7 +11,7 @@ export const TOOL_BY_ID = {
     id: "client",
     path: "/client",
     name: "Zec Client",
-    body: "An independent Zcash full node, still in design. Today it pulls the newest block headers and checks their order and proof-of-work target right here.",
+    body: "An independent Zcash full node, still in design. Today it pulls the newest block headers and checks their order, timing and proof-of-work target right here.",
     status: "Header check works now · full node at stage M0",
   },
   shield: {
@@ -60,22 +60,22 @@ export const TOOL_BY_ID = {
     id: "mining",
     path: "/mining",
     name: "Zec Mining",
-    body: "Enter a hashrate to see your share of the network and what it would be expected to earn per day at the live reward and price.",
+    body: "Enter a hashrate to see your share of the network and what it would be expected to earn at the live reward and price, after pool fees and electricity.",
     status: "Calculator works now · live hashrate and price",
   },
   pay: {
     id: "pay",
     path: "/pay",
     name: "Zec Pay",
-    body: "Build a payment request link for any Zcash address, with an amount and a memo. Wallets that support payment links fill in the payment for the sender.",
-    status: "Link builder works now · ZIP 321 format",
+    body: "Build a payment request link and QR code for any Zcash address, with an amount and a memo. Wallets that support payment links fill in the payment for the sender.",
+    status: "Link and QR code work now · ZIP 321 format",
   },
   mcp: {
     id: "mcp",
     path: "/mcp-console",
     name: "Zec MCP",
     body: "The same tools, shaped for AI agents. Pick a tool, see the exact request an agent would send, and run it.",
-    status: "Console works now · /mcp endpoint live after publish",
+    status: "Console works now · agent endpoint live at zecclient.fun/mcp",
   },
 } satisfies Record<string, ToolInfo>;
 

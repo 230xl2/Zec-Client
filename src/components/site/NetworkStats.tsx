@@ -10,12 +10,15 @@ const compactUsd = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
 
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
 const clock = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 function ago(seconds: number | null): string {
   if (seconds === null) return "";
   if (seconds < 60) return `${seconds}s ago`;
-  return `${Math.round(seconds / 60)} min ago`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
+  return `${Math.round(seconds / 3600)} h ago`;
 }
 
 export function NetworkStats() {
@@ -40,7 +43,7 @@ export function NetworkStats() {
       value: data ? int.format(data.transactions24h) : null,
       note: data ? `${int.format(data.mempoolTransactions)} waiting in mempool` : "",
     },
-    { label: "Network hashrate", value: data ? formatHashrate(data.hashrate) : null, note: "Equihash, 24h average" },
+    { label: "Network hashrate", value: data ? formatHashrate(data.hashrate) : null, note: data && data.difficulty > 0 ? `24h average · difficulty ${compact.format(data.difficulty)}` : "Equihash, 24h average" },
     { label: "Reachable nodes", value: data ? int.format(data.nodes) : null, note: "Seen by Blockchair" },
     {
       label: "ZEC price",

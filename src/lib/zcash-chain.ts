@@ -7,6 +7,7 @@ export type BlockHeader = {
   transactions: number;
   size: number;
   bits: number;
+  difficulty: number;
 };
 
 /** Expands the compact "bits" field of a header into the full 256-bit difficulty target. */
@@ -56,15 +57,30 @@ const toHeader = (b: Record<string, unknown>): BlockHeader => ({
   transactions: num(b["transaction_count"]),
   size: num(b["size"]),
   bits: num(b["bits"]),
+  difficulty: num(b["difficulty"]),
 });
 
 export async function fetchRecentHeaders(limit = 8): Promise<BlockHeader[]> {
   const count = Math.min(Math.max(Math.trunc(limit) || 8, 1), 20);
   const data = await blockchair(`blocks?limit=${count}`);
   if (!Array.isArray(data)) throw new Error("The live data source returned no blocks.");
-  return data.flatMap((row) => {
+  const headers = data.flatMap((row) => {
     const b = record(row);
     return b ? [toHeader(b)] : [];
+  });
+  if (headers.length === 0) throw new Error("The live data source returned no blocks.");
+  return headers;
+}
+
+/**
+ * Seconds between each header and the one before it (the next in the list, as headers are
+ * newest first). The oldest header has no earlier one to compare with, so its gap is null.
+ */
+export function headerGaps(headers: BlockHeader[]): (number | null)[] {
+  return headers.map((h, i) => {
+    const earlier = headers[i + 1];
+    const gap = earlier ? (utc(h.time) - utc(earlier.time)) / 1000 : Number.NaN;
+    return Number.isFinite(gap) ? gap : null;
   });
 }
 
@@ -83,6 +99,8 @@ export function parseQuery(input: string): ParsedQuery {
   };
 }
 
+export type TransparentOutput = { recipient: string; zatoshi: number };
+
 export type LookupResult =
   | {
       kind: "block";
@@ -92,30 +110,57 @@ export type LookupResult =
       transactions: number;
       size: number;
       miner: string;
+      difficulty: number;
+      merkleRoot: string;
+      /** New zatoshi paid out by this block's first transaction. */
+      generation: number;
+      /** Fees collected from the block's transactions, in zatoshi. */
+      feeTotal: number;
+      /** Zatoshi sent to transparent outputs. */
+      outputTotal: number;
       /** Net zatoshi moved into (+) or out of (−) the shielded pools. */
       shieldedDelta: number;
       underTarget: boolean;
+      /** The first transaction IDs in the block, at most TRANSACTION_SAMPLE of them. */
+      transactionIds: string[];
     }
   | {
       kind: "transaction";
       hash: string;
       height: number;
       time: string;
+      size: number;
+      version: number;
+      isCoinbase: boolean;
+      /** The last block this transaction could be mined in; 0 when it never expires. */
+      expiryHeight: number;
       transparentInputs: number;
       transparentOutputs: number;
+      inputTotal: number;
+      outputTotal: number;
+      saplingSpends: number;
+      saplingOutputs: number;
       fee: number;
       shieldedDelta: number;
+      /** The first transparent outputs, at most OUTPUT_SAMPLE of them. */
+      outputs: TransparentOutput[];
     }
   | { kind: "not-found"; query: string }
   | { kind: "invalid"; reason: string };
+
+export const TRANSACTION_SAMPLE = 10;
+export const OUTPUT_SAMPLE = 8;
 
 const firstEntry = (data: unknown): Record<string, unknown> | null => {
   const map = record(data);
   return map ? record(Object.values(map)[0]) : null;
 };
 
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
 async function lookupBlock(id: string): Promise<LookupResult | null> {
-  const block = record(firstEntry(await blockchair(`dashboards/block/${id}`, CACHE_AGE.lookup))?.["block"]);
+  const entry = firstEntry(await blockchair(`dashboards/block/${id}`, CACHE_AGE.lookup));
+  const block = record(entry?.["block"]);
   if (!block) return null;
   const header = toHeader(block);
   return {
@@ -126,23 +171,46 @@ async function lookupBlock(id: string): Promise<LookupResult | null> {
     transactions: header.transactions,
     size: header.size,
     miner: str(block["guessed_miner"]) || "Unknown",
+    difficulty: header.difficulty,
+    merkleRoot: str(block["merkle_root"]),
+    generation: num(block["generation"]),
+    feeTotal: num(block["fee_total"]),
+    outputTotal: num(block["output_total"]),
     shieldedDelta: num(block["shielded_value_delta_total"]),
     underTarget: hashMeetsTarget(header.hash, header.bits),
+    transactionIds: list(entry?.["transactions"])
+      .filter((id): id is string => typeof id === "string")
+      .slice(0, TRANSACTION_SAMPLE),
   };
 }
 
 async function lookupTransaction(hash: string): Promise<LookupResult | null> {
-  const tx = record(firstEntry(await blockchair(`dashboards/transaction/${hash}`, CACHE_AGE.lookup))?.["transaction"]);
+  const entry = firstEntry(await blockchair(`dashboards/transaction/${hash}`, CACHE_AGE.lookup));
+  const tx = record(entry?.["transaction"]);
   if (!tx) return null;
   return {
     kind: "transaction",
     hash: str(tx["hash"]),
     height: num(tx["block_id"]),
     time: str(tx["time"]),
+    size: num(tx["size"]),
+    version: num(tx["version"]),
+    isCoinbase: tx["is_coinbase"] === true,
+    expiryHeight: num(tx["expiry_height"]),
     transparentInputs: num(tx["input_count"]),
     transparentOutputs: num(tx["output_count"]),
+    inputTotal: num(tx["input_total"]),
+    outputTotal: num(tx["output_total"]),
+    saplingSpends: list(tx["shielded_input_raw"]).length,
+    saplingOutputs: list(tx["shielded_output_raw"]).length,
     fee: num(tx["fee"]),
     shieldedDelta: num(tx["shielded_value_delta"]),
+    outputs: list(entry?.["outputs"])
+      .slice(0, OUTPUT_SAMPLE)
+      .flatMap((row) => {
+        const output = record(row);
+        return output ? [{ recipient: str(output["recipient"]), zatoshi: num(output["value"]) }] : [];
+      }),
   };
 }
 

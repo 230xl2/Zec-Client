@@ -3,16 +3,25 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FEE_FIELDS, GRACE_ACTIONS, MARGINAL_FEE, estimateFee, type FeeShape } from "@/lib/zcash-fee";
-import { TARGET_SPACING_SECONDS, halvingStatus } from "@/lib/zcash-halving";
-import { fetchZcashStats } from "@/lib/zcash-stats";
-import { convert, zatoshiToZec, type Unit } from "@/lib/zcash-units";
-import { Facts, Frame, Problem, fieldClass, quietClass } from "./Toolbench";
-
-const int = new Intl.NumberFormat("en-US");
-export const usd = (value: number) =>
-  `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: value < 1 ? 4 : 2 })}`;
-
-export const statsQuery = { queryKey: ["zcash-stats"], queryFn: fetchZcashStats, staleTime: 45_000, retry: 1 } as const;
+import { BLOSSOM_HEIGHT, TARGET_SPACING_SECONDS, halvingSchedule, halvingStatus } from "@/lib/zcash-halving";
+import { MINER_SHARE } from "@/lib/zcash-mining";
+import { convert, normalizeAmount, zatoshiToUnit, zatoshiToZec, zecToZatoshi, type Unit } from "@/lib/zcash-units";
+import {
+  Copyable,
+  Facts,
+  Frame,
+  Problem,
+  Waiting,
+  captionClass,
+  fieldClass,
+  headlineClass,
+  int,
+  message,
+  noteClass,
+  quietClass,
+  statsQuery,
+  usd,
+} from "./panel-kit";
 
 type FeeText = Record<keyof FeeShape, string>;
 
@@ -28,10 +37,12 @@ const FEE_PRESETS = [
   { label: "Transparent payment", value: shape(1, 2, 0, 0, 0) },
   { label: "Shielded payment (Orchard)", value: shape(0, 0, 0, 0, 2) },
   { label: "Shield transparent funds", value: shape(3, 0, 0, 0, 2) },
+  { label: "Pay 10 people (Orchard)", value: shape(0, 0, 0, 0, 11) },
 ];
 
 export function FeePanel() {
   const [text, setText] = useState<FeeText>(shape(1, 2, 0, 0, 0));
+  const [amount, setAmount] = useState("");
   const { data: stats } = useQuery(statsQuery);
   const estimate = estimateFee({
     transparentInputs: Number(text.transparentInputs),
@@ -41,6 +52,9 @@ export function FeePanel() {
     orchardActions: Number(text.orchardActions),
   });
   const price = stats?.priceUsd ?? 0;
+  const amountText = normalizeAmount(amount);
+  const sent = amountText ? zecToZatoshi(amountText) : null;
+  const feeShare = sent !== null && sent > 0 ? (estimate.feeZatoshi / sent) * 100 : null;
 
   return (
     <Frame file="fee / estimate" note="ZIP 317">
@@ -59,6 +73,17 @@ export function FeePanel() {
             />
           </label>
         ))}
+        <label className="block min-w-0">
+          <span className="mb-1.5 block font-mono text-[11px] text-code-muted">Amount being sent in ZEC (optional)</span>
+          <Input
+            inputMode="decimal"
+            placeholder="0.5"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            autoComplete="off"
+            className={fieldClass}
+          />
+        </label>
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {FEE_PRESETS.map((preset) => (
@@ -67,10 +92,11 @@ export function FeePanel() {
           </button>
         ))}
       </div>
+      {amountText && sent === null ? (
+        <Problem>The amount is a number of ZEC with up to 8 decimal places.</Problem>
+      ) : null}
       <div className="space-y-3 border-t border-code-border pt-4" data-testid="fee-result">
-        <p className="font-display text-3xl leading-none text-code-keyword">
-          {zatoshiToZec(estimate.feeZatoshi)} ZEC
-        </p>
+        <p className={headlineClass}>{zatoshiToZec(estimate.feeZatoshi)} ZEC</p>
         <Facts
           rows={[
             ["Fee in zatoshis", int.format(estimate.feeZatoshi)],
@@ -85,13 +111,19 @@ export function FeePanel() {
                 ? `${estimate.paidActions} actions (the minimum)`
                 : `${int.format(estimate.paidActions)} actions`,
             ],
+            ...(sent !== null && feeShare !== null
+              ? ([
+                  ["Share of the amount", `${feeShare < 0.01 ? feeShare.toFixed(4) : feeShare.toFixed(2)}%`],
+                  ["Amount plus fee", `${zatoshiToZec(sent + estimate.feeZatoshi)} ZEC`],
+                ] satisfies [string, string][])
+              : []),
           ]}
         />
       </div>
-      <p className="font-mono text-[11px] leading-relaxed text-code-muted">
+      <p className={noteClass}>
         The ZIP 317 rule: {int.format(MARGINAL_FEE)} zatoshis per action, and never fewer than {GRACE_ACTIONS} actions.
-        Transparent inputs and outputs are assumed to be the standard size. Wallets may pad shielded transactions
-        with extra actions, which raises the fee.
+        The fee depends on the transaction's shape, not on the amount sent. Transparent inputs and outputs are
+        assumed to be the standard size. Wallets may pad shielded transactions with extra actions, which raises the fee.
       </p>
     </Frame>
   );
@@ -102,6 +134,8 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: "zatoshi", label: "Zatoshis" },
   { value: "usd", label: "US dollars" },
 ];
+
+const QUICK_AMOUNTS = ["0.01", "0.1", "1", "10", "100"];
 
 export function ConvertPanel() {
   const [amount, setAmount] = useState("1");
@@ -135,28 +169,43 @@ export function ConvertPanel() {
           </SelectContent>
         </Select>
       </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {QUICK_AMOUNTS.map((quick) => (
+          <button key={quick} type="button" className={quietClass} onClick={() => setAmount(quick)}>
+            {quick}
+          </button>
+        ))}
+      </div>
       {isError && price === 0 ? <Problem>The live price could not be loaded, so dollar amounts are not shown.</Problem> : null}
       {result.valid ? (
         <div className="border-t border-code-border pt-4" data-testid="convert-result">
           <Facts
             rows={[
-              ["ZEC", result.zec],
-              ["Zatoshis", int.format(result.zatoshi)],
-              ["US dollars", result.usd === null ? "Live price not loaded" : usd(result.usd)],
+              ["ZEC", <Copyable key="zec" value={result.zec} />],
+              ["mZEC (thousandths)", <Copyable key="m" value={zatoshiToUnit(result.zatoshi, 5)} />],
+              ["µZEC (millionths)", <Copyable key="u" value={zatoshiToUnit(result.zatoshi, 2)} />],
+              ["Zatoshis", <Copyable key="zat" value={String(result.zatoshi)}>{int.format(result.zatoshi)}</Copyable>],
+              [
+                "US dollars",
+                result.usd === null ? "Live price not loaded" : <Copyable key="usd" value={result.usd.toFixed(2)}>{usd(result.usd)}</Copyable>,
+              ],
             ]}
           />
         </div>
       ) : (
         <Problem>{result.reason}</Problem>
       )}
-      <p className="font-mono text-[11px] leading-relaxed text-code-muted">
-        One ZEC is 100,000,000 zatoshis. The dollar price is the live market price from the public Blockchair API.
+      <p className={noteClass}>
+        One ZEC is 100,000,000 zatoshis, the smallest amount the network can move. Dollar amounts are rounded to
+        the nearest zatoshi. The price is the live market price from the public Blockchair API
+        {stats?.stale ? "; it could not be refreshed, so this is the last saved price" : ""}.
       </p>
     </Frame>
   );
 }
 
 const day = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+const month = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 function duration(seconds: number): string {
   const days = Math.floor(seconds / 86_400);
@@ -165,47 +214,83 @@ function duration(seconds: number): string {
   return `${Math.max(1, Math.round(seconds / 3600))} hours`;
 }
 
+const STATE_LABEL = { past: "Done", next: "Next", later: "Later" } as const;
+
 export function HalvingPanel() {
   const { data: stats, isError, error } = useQuery(statsQuery);
-  const status = stats && stats.height > 0 ? halvingStatus(stats.height, stats.fetchedAt) : null;
+  const ready = stats !== undefined && stats.height >= BLOSSOM_HEIGHT;
+  const status = ready ? halvingStatus(stats.height, stats.fetchedAt) : null;
+  const schedule = ready ? halvingSchedule(stats.height, stats.fetchedAt) : [];
 
   return (
     <Frame file="halving / countdown" note="mainnet">
-      {isError && !status ? (
-        <Problem>{error instanceof Error ? error.message : "The live block height could not be loaded."}</Problem>
-      ) : null}
-      {!status && !isError ? <p className="font-mono text-xs text-code-muted">Reading the live block height…</p> : null}
+      {isError && !status ? <Problem>{message(error, "The live block height could not be loaded.")}</Problem> : null}
+      {!status && !isError ? <Waiting>Reading the live block height…</Waiting> : null}
       {status ? (
         <div className="space-y-4" data-testid="halving-result">
-          <p className="font-display text-3xl leading-none text-code-keyword">
-            {int.format(status.blocksRemaining)} blocks to go
-          </p>
-          <div
-            role="progressbar"
-            aria-label="Progress through the current reward era"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(status.progress * 100)}
-            className="h-2 border border-code-border"
-          >
-            <div className="h-full bg-code-keyword" style={{ width: `${status.progress * 100}%` }} />
+          <p className={headlineClass}>{int.format(status.blocksRemaining)} blocks to go</p>
+          <div>
+            <div
+              role="progressbar"
+              aria-label="Progress through the current reward era"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(status.progress * 100)}
+              className="h-2 border border-code-border"
+            >
+              <div className="h-full bg-code-keyword" style={{ width: `${status.progress * 100}%` }} />
+            </div>
+            <p className={`${noteClass} mt-1.5`}>{(status.progress * 100).toFixed(1)}% of the way through this reward era</p>
           </div>
           <Facts
             rows={[
               ["Block height now", int.format(status.height)],
               ["Reward now", `${zatoshiToZec(status.subsidyZatoshi)} ZEC per block`],
+              ["Of which miners get", `${zatoshiToZec(Math.round(status.subsidyZatoshi * MINER_SHARE))} ZEC (${MINER_SHARE * 100}%)`],
               ["Next halving at", `Block ${int.format(status.nextHalvingHeight)}`],
               ["Reward after", `${zatoshiToZec(status.nextSubsidyZatoshi)} ZEC per block`],
               ["Estimated date", `${day.format(new Date(status.estimatedTime))} (in about ${duration(status.secondsRemaining)})`],
               ["Halvings so far", String(status.halvingsSoFar)],
             ]}
           />
+          <div>
+            <p className={`${captionClass} mb-2`}>Halving schedule</p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[26rem] font-mono text-xs" data-testid="halving-schedule">
+                <thead className="text-left text-code-muted">
+                  <tr>
+                    <th className="pb-2 font-normal">#</th>
+                    <th className="pb-2 font-normal">At block</th>
+                    <th className="pb-2 font-normal">Reward from then</th>
+                    <th className="pb-2 font-normal">When</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {schedule.map((event) => (
+                    <tr
+                      key={event.number}
+                      className={`border-t border-code-border ${event.state === "next" ? "text-code-keyword" : ""}`}
+                    >
+                      <td className="py-1.5 tabular-nums">{event.number}</td>
+                      <td className="py-1.5 tabular-nums">{int.format(event.height)}</td>
+                      <td className="py-1.5 tabular-nums">{zatoshiToZec(event.subsidyZatoshi)} ZEC</td>
+                      <td className="py-1.5">
+                        {event.estimatedTime === null
+                          ? STATE_LABEL[event.state]
+                          : `${STATE_LABEL[event.state]} · about ${month.format(new Date(event.estimatedTime))}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       ) : null}
-      <p className="font-mono text-[11px] leading-relaxed text-code-muted">
-        The date assumes one block every {TARGET_SPACING_SECONDS} seconds, the network's target. Real block times
-        vary, so treat it as an estimate. The reward shown is the full block reward before it is split between
-        miners and development funding.
+      <p className={noteClass}>
+        Dates assume one block every {TARGET_SPACING_SECONDS} seconds, the network's target. Real block times
+        vary, so treat them as estimates. The reward shown is the full block reward before it is split between
+        miners and development funding; a network upgrade can change that split.
       </p>
     </Frame>
   );

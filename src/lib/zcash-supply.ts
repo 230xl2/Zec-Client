@@ -33,12 +33,16 @@ export type SupplyStatus = {
   issuedPerDayZatoshi: number;
   /** New ZEC per year as a share of what already exists, from 0 to 1. */
   yearlyInflation: number;
+  nextHalvingHeight: number;
+  /** Total issued once the last block before the next halving is mined. */
+  issuedAtNextHalvingZatoshi: number;
 };
 
 export function supplyStatus(height: number): SupplyStatus {
   const issuedZatoshi = issuedThrough(height);
   const subsidyZatoshi = subsidyAfter(halvingsAt(height));
   const issuedPerDayZatoshi = subsidyZatoshi * BLOCKS_PER_DAY;
+  const nextHalvingHeight = halvingHeight(halvingsAt(height) + 1);
   return {
     height,
     issuedZatoshi,
@@ -48,5 +52,7 @@ export function supplyStatus(height: number): SupplyStatus {
     subsidyZatoshi,
     issuedPerDayZatoshi,
     yearlyInflation: (issuedPerDayZatoshi * 365) / issuedZatoshi,
+    nextHalvingHeight,
+    issuedAtNextHalvingZatoshi: issuedThrough(nextHalvingHeight - 1),
   };
 }

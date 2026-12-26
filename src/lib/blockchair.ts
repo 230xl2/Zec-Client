@@ -25,7 +25,12 @@ export const CACHE_AGE = {
   live: 45_000,
   /** A block or transaction looked up by ID rarely changes. */
   lookup: 5 * 60_000,
+  /** "Nothing found" is asked again soon: a new block takes a moment to reach the data source. */
+  missing: 15_000,
 } as const;
+
+const isEmpty = (data: unknown): boolean =>
+  data === null || (typeof data === "object" && Object.keys(data).length === 0);
 
 export type Cached = {
   data: unknown;
@@ -117,7 +122,8 @@ export function clearBlockchairCache(): void {
  */
 export async function blockchairCached(path: string, maxAge: number = CACHE_AGE.live): Promise<Cached> {
   const saved = read(path);
-  if (saved && Date.now() - saved.fetchedAt < maxAge) return { ...saved, stale: false };
+  const reuseFor = saved && isEmpty(saved.data) ? Math.min(maxAge, CACHE_AGE.missing) : maxAge;
+  if (saved && Date.now() - saved.fetchedAt < reuseFor) return { ...saved, stale: false };
 
   let pending = inflight.get(path);
   if (!pending) {

@@ -17,18 +17,27 @@ export function zecToZatoshi(text: string): number | null {
   return whole * ZATOSHI_PER_ZEC + fraction;
 }
 
-export function zatoshiToZec(zatoshi: number): string {
-  const whole = Math.floor(zatoshi / ZATOSHI_PER_ZEC);
-  const fraction = String(zatoshi % ZATOSHI_PER_ZEC).padStart(8, "0").replace(/0+$/, "");
+/** Writes zatoshis in a unit that is 10^decimals zatoshis: 8 for ZEC, 5 for mZEC, 2 for µZEC. */
+export function zatoshiToUnit(zatoshi: number, decimals: number): string {
+  const scale = 10 ** decimals;
+  const whole = Math.floor(zatoshi / scale);
+  const fraction = String(zatoshi % scale).padStart(decimals, "0").replace(/0+$/, "");
   return fraction ? `${whole}.${fraction}` : String(whole);
+}
+
+export const zatoshiToZec = (zatoshi: number): string => zatoshiToUnit(zatoshi, 8);
+
+/** Tidies a typed amount: drops spaces, commas and a dollar sign, and reads ".5" as 0.5 and "5." as 5. */
+export function normalizeAmount(text: string): string {
+  return text
+    .replace(/[\s,$]/g, "")
+    .replace(/^\./, "0.")
+    .replace(/^(\d+)\.$/, "$1");
 }
 
 /** `priceUsd` is the live price of one ZEC, or 0 when it is not known. */
 export function convert(amount: string, unit: Unit, priceUsd: number): Conversion {
-  const text = amount
-    .replace(/[\s,$]/g, "")
-    .replace(/^\./, "0.")
-    .replace(/^(\d+)\.$/, "$1");
+  const text = normalizeAmount(amount);
   if (!text) return { valid: false, reason: "Enter an amount." };
   let zatoshi: number | null;
   if (unit === "zec") {

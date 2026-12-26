@@ -57,3 +57,22 @@ describe("live data cache", () => {
     await expect(blockchairCached("stats")).rejects.toThrow(/limiting requests/);
   });
 });
+
+describe("Live data cache: nothing found", () => {
+  it("asks again after 15 seconds when a lookup found nothing, instead of keeping the miss for 5 minutes", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchSpy = vi.fn(async () => new Response(JSON.stringify({ data: [] }), { status: 200 }));
+      vi.stubGlobal("fetch", fetchSpy);
+      await blockchairCached("dashboards/block/99999999", CACHE_AGE.lookup);
+      vi.advanceTimersByTime(10_000);
+      await blockchairCached("dashboards/block/99999999", CACHE_AGE.lookup);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(6_000);
+      await blockchairCached("dashboards/block/99999999", CACHE_AGE.lookup);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

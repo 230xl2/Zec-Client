@@ -4,7 +4,7 @@ import { McpPanel } from "@/components/site/Toolbench";
 import { TOOL_BY_ID } from "@/components/site/tool-data";
 
 const TITLE = "Zec MCP — Zcash tools for AI agents";
-const DESCRIPTION = "Run the Zcash MCP tools in a browser console, or connect external AI agents to the public /mcp endpoint after publishing.";
+const DESCRIPTION = "Run the Zcash MCP tools in a browser console, or connect an AI agent to the public endpoint at zecclient.fun/mcp.";
 
 export const Route = createFileRoute("/mcp-console")({
   head: () => ({

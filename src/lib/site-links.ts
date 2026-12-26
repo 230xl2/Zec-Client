@@ -9,3 +9,6 @@ export const SITE_LINKS: SiteLink[] = [
   { id: "github", label: "GitHub", href: "https://github.com/230xl2/Zec-Client" },
   { id: "x", label: "X / Twitter", href: "https://x.com/230xl2" },
 ];
+
+/** The public agent endpoint on the published site: no login, public Zcash data only. */
+export const MCP_ENDPOINT = "https://zecclient.fun/mcp";

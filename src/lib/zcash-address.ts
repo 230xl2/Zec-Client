@@ -6,6 +6,12 @@ export type AddressReport =
       title: string;
       privacy: "transparent" | "shielded" | "unified";
       network: "mainnet" | "testnet";
+      /** How the address text is encoded, which decides its checksum. */
+      encoding: "Base58Check" | "Bech32" | "Bech32m";
+      /** Whether a payment to this address can carry an encrypted memo. */
+      memo: boolean;
+      /** Characters in the address. */
+      length: number;
       summary: string;
     }
   | { valid: false; reason: string };
@@ -115,6 +121,9 @@ export async function inspectAddress(input: string): Promise<AddressReport> {
         title: "Sapling shielded address",
         privacy: "shielded",
         network,
+        encoding: "Bech32",
+        memo: true,
+        length: text.length,
         summary: "Payments to this address hide the sender, the receiver and the amount on-chain.",
       };
     }
@@ -125,6 +134,9 @@ export async function inspectAddress(input: string): Promise<AddressReport> {
         title: "Unified address",
         privacy: "unified",
         network,
+        encoding: "Bech32m",
+        memo: true,
+        length: text.length,
         summary:
           "One address that can bundle Orchard, Sapling and transparent receivers. A wallet pays the most private receiver it supports.",
       };
@@ -136,6 +148,9 @@ export async function inspectAddress(input: string): Promise<AddressReport> {
         title: "Transparent-source-only address (TEX)",
         privacy: "transparent",
         network,
+        encoding: "Bech32m",
+        memo: false,
+        length: text.length,
         summary: "Used by exchanges. It only accepts funds from transparent addresses, and payments are public on-chain.",
       };
     }
@@ -155,6 +170,9 @@ export async function inspectAddress(input: string): Promise<AddressReport> {
         title: match.kind === "p2pkh" ? "Transparent address (pay to public key)" : "Transparent address (pay to script)",
         privacy: "transparent",
         network: match.network,
+        encoding: "Base58Check",
+        memo: false,
+        length: text.length,
         summary: "Balances and payments for this address are public on-chain, like Bitcoin.",
       };
     }
@@ -165,6 +183,9 @@ export async function inspectAddress(input: string): Promise<AddressReport> {
         title: "Sprout shielded address (retired)",
         privacy: "shielded",
         network: "mainnet",
+        encoding: "Base58Check",
+        memo: true,
+        length: text.length,
         summary: "The first shielded pool. It no longer accepts new deposits; funds can only be moved out.",
       };
     }

@@ -1,10 +1,18 @@
 import { inspectAddress } from "./zcash-address";
-import { MAX_ZATOSHI, zatoshiToZec, zecToZatoshi } from "./zcash-units";
+import { MAX_ZATOSHI, normalizeAmount, zatoshiToZec, zecToZatoshi } from "./zcash-units";
 
 /** A payment request link in the ZIP 321 format: zcash:<address>?amount=…&memo=…&message=… */
 export const MEMO_MAX_BYTES = 512;
 
-export type PaymentInput = { address: string; amount?: string; memo?: string; message?: string };
+export type PaymentInput = {
+  address: string;
+  amount?: string;
+  memo?: string;
+  /** A note shown to the payer about this payment. */
+  message?: string;
+  /** A name for the receiver, such as a shop name, shown by the payer's wallet. */
+  label?: string;
+};
 
 export type PaymentRequest =
   | { valid: true; uri: string; address: string; amountZec: string | null; memoBytes: number }
@@ -29,9 +37,9 @@ export async function buildPaymentUri(input: PaymentInput): Promise<PaymentReque
 
   const params: string[] = [];
   let amountZec: string | null = null;
-  const amountText = (input.amount ?? "").replace(/[\s,]/g, "");
+  const amountText = normalizeAmount(input.amount ?? "");
   if (amountText) {
-    const zatoshi = zecToZatoshi(amountText.startsWith(".") ? `0${amountText}` : amountText);
+    const zatoshi = zecToZatoshi(amountText);
     if (zatoshi === null) return { valid: false, reason: "The amount is a number of ZEC with up to 8 decimal places." };
     if (zatoshi > MAX_ZATOSHI) return { valid: false, reason: "That is more than the 21 million ZEC that can ever exist." };
     amountZec = zatoshiToZec(zatoshi);
@@ -52,6 +60,9 @@ export async function buildPaymentUri(input: PaymentInput): Promise<PaymentReque
 
   const message = (input.message ?? "").trim();
   if (message) params.push(`message=${encodeURIComponent(message)}`);
+
+  const label = (input.label ?? "").trim();
+  if (label) params.push(`label=${encodeURIComponent(label)}`);
 
   return {
     valid: true,

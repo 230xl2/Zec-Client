@@ -40,6 +40,7 @@ const header = (height: number, time: string): BlockHeader => ({
   transactions: 1,
   size: 1629,
   bits: 469831338,
+  difficulty: 1,
 });
 
 describe("Client: header checks", () => {

@@ -89,6 +89,9 @@
   --color-panel-muted: var(--panel-muted);
   --color-panel-border: var(--panel-border);
   --color-art: var(--art);
+  /* QR codes stay dark on white in both themes so phone cameras can read them. */
+  --color-qr-paper: oklch(1 0 0);
+  --color-qr-ink: oklch(0.16 0 0);
   --shadow-card: var(--shadow-card);
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", ui-sans-serif, sans-serif;

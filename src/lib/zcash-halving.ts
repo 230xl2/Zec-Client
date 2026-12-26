@@ -56,3 +56,31 @@ export function halvingStatus(height: number, now: number): HalvingStatus {
     progress: 1 - blocksRemaining / POST_BLOSSOM_HALVING_INTERVAL,
   };
 }
+
+export type HalvingEvent = {
+  /** 1 for the first halving, 2 for the second, and so on. */
+  number: number;
+  height: number;
+  /** The block reward from this halving onwards, in zatoshi. */
+  subsidyZatoshi: number;
+  state: "past" | "next" | "later";
+  /** Estimated at the 75-second target; null for halvings that already happened. */
+  estimatedTime: string | null;
+};
+
+/** Every halving so far plus the next `ahead` of them, oldest first. */
+export function halvingSchedule(height: number, now: number, ahead = 3): HalvingEvent[] {
+  const done = halvingsAt(height);
+  return Array.from({ length: done + ahead }, (_, index) => {
+    const number = index + 1;
+    const at = halvingHeight(number);
+    return {
+      number,
+      height: at,
+      subsidyZatoshi: subsidyAfter(number),
+      state: number <= done ? "past" : number === done + 1 ? "next" : "later",
+      estimatedTime:
+        number <= done ? null : new Date(now + (at - height) * TARGET_SPACING_SECONDS * 1000).toISOString(),
+    };
+  });
+}

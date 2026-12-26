@@ -12,14 +12,16 @@ export default defineTool({
     amount: z.string().optional().describe("Amount in ZEC as a decimal string, such as 0.5."),
     memo: z.string().optional().describe("A text memo of up to 512 bytes. Shielded and unified addresses only."),
     message: z.string().optional().describe("A note shown to the payer by their wallet."),
+    label: z.string().optional().describe("A name for the receiver, such as a shop name, shown by the payer's wallet."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ address, amount, memo, message }) => {
+  handler: async ({ address, amount, memo, message, label }) => {
     const request = await buildPaymentUri({
       address,
       ...(amount === undefined ? {} : { amount }),
       ...(memo === undefined ? {} : { memo }),
       ...(message === undefined ? {} : { message }),
+      ...(label === undefined ? {} : { label }),
     });
     return {
       content: [{ type: "text" as const, text: request.valid ? request.uri : request.reason }],
