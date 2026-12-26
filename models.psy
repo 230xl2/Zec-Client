@@ -1,0 +1,33 @@
+from datetime import datetime
+import uuid
+
+class Task:
+    def __init__(self, title, category="General", priority="Medium", completed=False, task_id=None, created_at=None):
+        self.id = task_id or str(uuid.uuid4())[:8]
+        self.title = title
+        self.category = category
+        self.priority = priority
+        self.completed = completed
+        self.created_at = created_at or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    def to_dict(self):
+        """Converts the Task object into a dictionary so it can be saved to JSON."""
+        return {
+            "id": self.id,
+            "title": self.title,
+            "category": self.category,
+            "priority": self.priority,
+            "completed": self.completed,
+            "created_at": self.created_at
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        """Creates a Task object from a dictionary loaded from JSON."""
+        return cls(
+            title=data["title"],
+            category=data.get("category", "General"),
+            priority=data.get("priority", "Medium"),
+            completed=data.get("completed", False),
+            task_id=data["id"],
+            created_at=data.get("created_at")
