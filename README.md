@@ -4,22 +4,25 @@
 
 # Zec Client | An independent take on Zcash
 
-An independent, code-led Zcash toolkit: inspect public mainnet data, check address formats, explore blocks and transactions, and expose read-only tools to AI agents through MCP.
+An independent, code-led Zcash toolkit: inspect public mainnet data, check address formats, explore blocks and transactions, estimate transaction fees, convert amounts, track the halving, and expose read-only tools to AI agents through MCP.
 
 ![Zec Client banner — gold dithered key artwork](docs/images/banner.png)
 
-[Website](https://zcash-rattle-web.lovable.app) · [GitHub](https://github.com/230xl2/Zec-Client) · [X](https://x.com/230xl2)
+[Website](https://zecclient.fun) · [GitHub](https://github.com/230xl2/Zec-Client) · [X](https://x.com/230xl2)
 
 ## What is included
 
 - **Client** (`/client`): fetch recent Zcash headers and check consecutive heights and reported hashes against their compact difficulty targets.
 - **Shield** (`/shield`): locally decode and classify Zcash addresses, including supported transparent and shielded formats. Website checks do not send addresses to Blockchair.
 - **Scan** (`/scan`): look up a block by height or hash, or a transaction by hash, using public Blockchair data.
+- **Fee** (`/fee`): estimate the conventional transaction fee under ZIP 317 (5,000 zatoshis per logical action, minimum two actions) from the number of transparent, Sapling and Orchard parts, shown in ZEC, zatoshis and dollars at the live price. Computed locally in `src/lib/zcash-fee.ts`.
+- **Convert** (`/convert`): convert between ZEC, zatoshis and US dollars at the live market price.
+- **Halving** (`/halving`): the current block reward, the blocks left until the next halving and an estimated date at the 75-second block target, from the live block height.
 - **MCP console** (`/mcp-console`): construct and run JSON-RPC tool requests in the browser.
 - **Public MCP endpoint** (`/mcp`): read-only tools for external agents; no login is required.
 - Separate overview, tool directory, network telemetry, how-it-works and roadmap pages, plus desktop and mobile navigation and dark/light themes.
 
-**Status:** this is a web toolkit and an early full-node project, not a complete Zcash node, wallet, custody service or consensus verifier. Header checks do not verify Equihash, all consensus rules or shielded proofs. Shield does not make payments or verify shielded proofs. Development milestones and code sketches describe planned work, not finished protocol implementations. This project is independent and does not claim official Zcash affiliation.
+**Status:** this is a web toolkit and an early full-node project, not a complete Zcash node, wallet, custody service or consensus verifier. Header checks do not verify Equihash, all consensus rules or shielded proofs. Shield does not make payments or verify shielded proofs. The fee estimator assumes standard-size transparent inputs and outputs and does not account for the padding a wallet may add; the halving date is an estimate. Development milestones and code sketches describe planned work, not finished protocol implementations. This project is independent and does not claim official Zcash affiliation.
 
 ## Run locally
 
@@ -63,6 +66,8 @@ For local development, configure a client that supports Streamable HTTP with the
 | `zcash_recent_headers` | Read recent headers and basic target/order checks |
 | `zcash_check_address` | Decode and classify an address |
 | `zcash_lookup` | Look up a public block or transaction |
+| `zcash_estimate_fee` | Estimate the ZIP 317 conventional fee for a transaction shape |
+| `zcash_next_halving` | Current block reward, next halving height and estimated date |
 
 `/mcp` is the agent endpoint; `/mcp-console` is the human-facing page. The plugin generates MCP routes from `src/lib/mcp/index.ts`; change tool definitions there and under `src/lib/mcp/tools/`, not the generated route. Addresses submitted by an external client reach the MCP server for classification; the website's local Shield check stays in the browser.
 
@@ -84,7 +89,7 @@ Asset pointer imports are preserved, with their `url` fields changed in this exp
 
 ## Upload this ZIP to your GitHub repository
 
-1. Extract `Zec-Client-source.zip` on your computer.
+1. Extract `Zec-Client-source_v2.zip` on your computer.
 2. Open `https://github.com/230xl2/Zec-Client` and choose **Add file → Upload files**.
 3. Upload the **contents** of the extracted `Zec-Client` folder, not the ZIP or an extra enclosing folder. Keep `src`, `public`, `docs`, `package.json`, `bun.lock` and the configuration files at the repository root.
 4. Commit the upload. For a large upload, use Git or GitHub Desktop instead of the browser uploader.
@@ -93,6 +98,6 @@ Existing repository files are not automatically removed by uploading matching na
 
 ## Links and license
 
-GitHub and X links are configured in `src/lib/site-links.ts`. Discord and Telegram remain clearly labelled, non-clickable placeholders awaiting real URLs.
+GitHub and X links are configured in `src/lib/site-links.ts`.
 
 No project license has been selected or added. Choose a license before inviting unrestricted reuse; dependencies retain their own licenses. The logo was supplied by the owner, and the banner reuses the site's generated dithered key artwork.

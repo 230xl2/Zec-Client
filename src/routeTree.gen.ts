@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ClientRouteImport } from './routes/client'
+import { Route as ConvertRouteImport } from './routes/convert'
+import { Route as FeeRouteImport } from './routes/fee'
+import { Route as HalvingRouteImport } from './routes/halving'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as McpConsoleRouteImport } from './routes/mcp-console'
@@ -29,6 +32,21 @@ const IndexRoute = IndexRouteImport.update({
 const ClientRoute = ClientRouteImport.update({
   id: '/client',
   path: '/client',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConvertRoute = ConvertRouteImport.update({
+  id: '/convert',
+  path: '/convert',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeeRoute = FeeRouteImport.update({
+  id: '/fee',
+  path: '/fee',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HalvingRoute = HalvingRouteImport.update({
+  id: '/halving',
+  path: '/halving',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -81,6 +99,9 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/client': typeof ClientRoute
+  '/convert': typeof ConvertRoute
+  '/fee': typeof FeeRoute
+  '/halving': typeof HalvingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/mcp-console': typeof McpConsoleRoute
@@ -94,6 +115,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/client': typeof ClientRoute
+  '/convert': typeof ConvertRoute
+  '/fee': typeof FeeRoute
+  '/halving': typeof HalvingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/mcp-console': typeof McpConsoleRoute
@@ -108,6 +132,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/client': typeof ClientRoute
+  '/convert': typeof ConvertRoute
+  '/fee': typeof FeeRoute
+  '/halving': typeof HalvingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
   '/mcp-console': typeof McpConsoleRoute
@@ -123,6 +150,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/client'
+    | '/convert'
+    | '/fee'
+    | '/halving'
     | '/how-it-works'
     | '/mcp'
     | '/mcp-console'
@@ -136,6 +166,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/client'
+    | '/convert'
+    | '/fee'
+    | '/halving'
     | '/how-it-works'
     | '/mcp'
     | '/mcp-console'
@@ -149,6 +182,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/client'
+    | '/convert'
+    | '/fee'
+    | '/halving'
     | '/how-it-works'
     | '/mcp'
     | '/mcp-console'
@@ -163,6 +199,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ClientRoute: typeof ClientRoute
+  ConvertRoute: typeof ConvertRoute
+  FeeRoute: typeof FeeRoute
+  HalvingRoute: typeof HalvingRoute
   HowItWorksRoute: typeof HowItWorksRoute
   McpRoute: typeof McpRoute
   McpConsoleRoute: typeof McpConsoleRoute
@@ -188,6 +227,27 @@ declare module '@tanstack/react-router' {
       path: '/client'
       fullPath: '/client'
       preLoaderRoute: typeof ClientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convert': {
+      id: '/convert'
+      path: '/convert'
+      fullPath: '/convert'
+      preLoaderRoute: typeof ConvertRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fee': {
+      id: '/fee'
+      path: '/fee'
+      fullPath: '/fee'
+      preLoaderRoute: typeof FeeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/halving': {
+      id: '/halving'
+      path: '/halving'
+      fullPath: '/halving'
+      preLoaderRoute: typeof HalvingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -259,6 +319,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ClientRoute: ClientRoute,
+  ConvertRoute: ConvertRoute,
+  FeeRoute: FeeRoute,
+  HalvingRoute: HalvingRoute,
   HowItWorksRoute: HowItWorksRoute,
   McpRoute: McpRoute,
   McpConsoleRoute: McpConsoleRoute,

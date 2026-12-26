@@ -13,12 +13,12 @@ const int = new Intl.NumberFormat("en-US");
 const short = (hash: string) => `${hash.slice(0, 10)}…${hash.slice(-6)}`;
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong. Try again.");
 
-const fieldClass =
+export const fieldClass =
   "h-10 min-w-0 border-code-border bg-transparent font-mono text-sm text-code-foreground placeholder:text-code-muted md:text-sm";
 const actionClass = "label-caps h-10 shrink-0 px-4 text-[15px]";
-const quietClass = "font-mono text-xs text-code-muted underline underline-offset-4 hover:text-code-foreground";
+export const quietClass = "font-mono text-xs text-code-muted underline underline-offset-4 hover:text-code-foreground";
 
-function Frame({ file, note, children }: { file: string; note: string; children: ReactNode }) {
+export function Frame({ file, note, children }: { file: string; note: string; children: ReactNode }) {
   return (
     <div className="min-w-0 border border-code-border bg-code text-code-foreground shadow-card">
       <div className="flex items-center justify-between gap-3 border-b border-code-border px-4 py-3 font-mono text-xs">
@@ -43,7 +43,7 @@ function Verdict({ ok, children }: { ok: boolean; children: ReactNode }) {
   );
 }
 
-function Problem({ children }: { children: ReactNode }) {
+export function Problem({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="border-l-2 border-destructive pl-3 font-mono text-xs leading-relaxed text-code-foreground">
       {children}
@@ -55,7 +55,7 @@ function Busy({ pending }: { pending: boolean }) {
   return pending ? <LoaderCircle className="animate-spin" /> : null;
 }
 
-function Facts({ rows }: { rows: [string, ReactNode][] }) {
+export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5 font-mono text-xs">
       {rows.map(([label, value]) => (
@@ -377,7 +377,7 @@ export function McpPanel() {
         </div>
       ) : null}
       <p className="font-mono text-[11px] leading-relaxed text-code-muted">
-        This console runs the tools in your browser. External AI agents can call the same four tools at the /mcp endpoint — public, no login — once the site is published.
+        This console runs the tools in your browser. External AI agents can call the same tools at the /mcp endpoint — public, no login — once the site is published.
       </p>
     </Frame>
   );

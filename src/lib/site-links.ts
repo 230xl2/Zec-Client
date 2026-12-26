@@ -8,6 +8,4 @@ export type SiteLink = { id: string; label: string; href: string | null };
 export const SITE_LINKS: SiteLink[] = [
   { id: "github", label: "GitHub", href: "https://github.com/230xl2/Zec-Client" },
   { id: "x", label: "X / Twitter", href: "https://x.com/230xl2" },
-  { id: "discord", label: "Discord", href: null },
-  { id: "telegram", label: "Telegram", href: null },
 ];

@@ -3,19 +3,20 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  ArrowLeftRight,
   ArrowRight,
   AtSign,
   Bot,
+  Calculator,
   Code2,
   FileCode2,
+  Hourglass,
   LayoutGrid,
   Link2,
   Map as MapIcon,
   Menu,
-  MessagesSquare,
   Moon,
   ScanSearch,
-  Send,
   Server,
   ShieldCheck,
   Sun,
@@ -42,14 +43,15 @@ const TOOLS = [
   { to: "/client", label: "Zec Client", icon: Server },
   { to: "/shield", label: "Zec Shield", icon: ShieldCheck },
   { to: "/scan", label: "Zec Scan", icon: ScanSearch },
+  { to: "/fee", label: "Zec Fee", icon: Calculator },
+  { to: "/convert", label: "Zec Convert", icon: ArrowLeftRight },
+  { to: "/halving", label: "Zec Halving", icon: Hourglass },
   { to: "/mcp-console", label: "Zec MCP", icon: Bot },
 ] as const;
 
 const LINK_ICONS: Record<string, LucideIcon> = {
   github: Code2,
   x: AtSign,
-  discord: MessagesSquare,
-  telegram: Send,
 };
 
 export function useTheme() {
@@ -252,7 +254,7 @@ export function RightPanel() {
           Tools
         </h2>
         <p className="mt-6 text-sm leading-relaxed text-panel-muted">
-          Four tools that work in this page, on live Zcash data. An address you check never leaves
+          Seven tools that work in this page, on live Zcash data. An address you check never leaves
           your browser.
         </p>
         <Button

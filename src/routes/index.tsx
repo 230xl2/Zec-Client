@@ -9,7 +9,7 @@ import keyArt from "@/assets/key-dither.png.asset.json";
 
 const TITLE = "Zec Client | An independent take on Zcash";
 const DESCRIPTION =
-  "Zec Client is an independent Zcash project with four working tools: sync headers, check addresses, look up blocks and run agent tools on live mainnet data.";
+  "Zec Client is an independent Zcash project with seven working tools: sync headers, check addresses, look up blocks, estimate fees, convert amounts, track the halving and run agent tools on live mainnet data.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,7 +67,7 @@ function Index() {
 
       <section id="tools" className="scroll-mt-20 px-5 pt-20 sm:px-10">
         <p className="section-label mb-3">// The toolkit</p>
-        <h2 className="h-section">Four Tools, Working Now</h2>
+        <h2 className="h-section">Seven Tools, Working Now</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
           Open a tool to run it on its own page.
         </p>
@@ -94,8 +94,7 @@ function Index() {
         <p className="section-label mb-3">// Find the project</p>
         <h2 className="h-section">Code and Community</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
-          GitHub and X are live. Discord and Telegram are placeholders until their real addresses
-          are added.
+          Read the code on GitHub and follow updates on X.
         </p>
         <ul className="mt-8 grid max-w-3xl gap-x-10 sm:grid-cols-2">
           {SITE_LINKS.map((link) => (
