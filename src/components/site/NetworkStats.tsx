@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { blockPulse, clockTime } from "@/lib/countdown";
+import { TARGET_SPACING_SECONDS } from "@/lib/zcash-halving";
 import { fetchZcashStats, formatHashrate, secondsSince } from "@/lib/zcash-stats";
+import { useNow } from "./panel-kit";
 
 const int = new Intl.NumberFormat("en-US");
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -19,6 +22,35 @@ function ago(seconds: number | null): string {
   if (seconds < 60) return `${seconds}s ago`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
   return `${Math.round(seconds / 3600)} h ago`;
+}
+
+/** A live clock since the newest known block, against the pace the network aims for. */
+function BlockPulse({ bestBlockTime }: { bestBlockTime: string }) {
+  const now = useNow();
+  const seconds = now === null ? null : secondsSince(bestBlockTime, now);
+  if (seconds === null) return null;
+  const pulse = blockPulse(seconds);
+  return (
+    <div className="mt-10 border bg-background p-5 sm:p-6" data-testid="block-pulse">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Since the last block</p>
+        <p className="font-mono text-xs text-muted-foreground">
+          {pulse.overdue
+            ? `Running past the ${TARGET_SPACING_SECONDS}s target, which is normal now and then`
+            : `A new block is expected about every ${TARGET_SPACING_SECONDS}s`}
+        </p>
+      </div>
+      <p role="timer" aria-label="Time since the last block" className="mt-3 font-display text-4xl tabular-nums sm:text-5xl">
+        {clockTime(seconds)}
+      </p>
+      <div className="mt-4 h-2 border" aria-hidden="true">
+        <div
+          className={pulse.overdue ? "h-full bg-muted-foreground" : "h-full bg-primary"}
+          style={{ width: `${pulse.progress * 100}%` }}
+        />
+      </div>
+    </div>
+  );
 }
 
 export function NetworkStats() {
@@ -82,7 +114,9 @@ export function NetworkStats() {
           </span>
         </div>
 
-        <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border bg-border lg:grid-cols-3">
+        {data ? <BlockPulse bestBlockTime={data.bestBlockTime} /> : null}
+
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden border bg-border lg:grid-cols-3">
           {cells.map((cell) => (
             <div key={cell.label} className="bg-background p-5 sm:p-6">
               <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">

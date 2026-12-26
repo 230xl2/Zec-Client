@@ -1,16 +1,31 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CommandMenu } from "./CommandMenu";
 import { LogoMark } from "./Logo";
 import { MobileBar, RightPanel, Sidebar, useTheme } from "./Shell";
 
 /** The shared chrome for every page: navigation, live network panel and footer. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const theme = useTheme();
+  const [searching, setSearching] = useState(false);
+  const openSearch = () => setSearching(true);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearching((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <div id="top" className="min-h-screen">
-      <Sidebar theme={theme} />
+      <Sidebar theme={theme} onSearch={openSearch} />
       <RightPanel />
-      <MobileBar theme={theme} />
+      <MobileBar theme={theme} onSearch={openSearch} />
+      <CommandMenu open={searching} onOpenChange={setSearching} />
 
       <div className="lg:pl-75 min-[1500px]:pr-85 print:pr-0! print:pl-0!">
         <main>{children}</main>

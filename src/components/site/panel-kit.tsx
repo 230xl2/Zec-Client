@@ -10,6 +10,17 @@ export const shortHash = (hash: string) => `${hash.slice(0, 10)}…${hash.slice(
 export const message = (error: unknown, fallback = "Something went wrong. Try again.") =>
   error instanceof Error ? error.message : fallback;
 
+/** The current time, ticking; null until the page is running in the browser, so server and browser agree. */
+export function useNow(intervalMs = 1000): number | null {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(timer);
+  }, [intervalMs]);
+  return now;
+}
+
 export const statsQuery = {
   queryKey: ["zcash-stats"],
   queryFn: fetchZcashStats,

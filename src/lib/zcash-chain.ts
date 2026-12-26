@@ -230,3 +230,8 @@ export async function lookup(input: string): Promise<LookupResult> {
 export function formatZec(zatoshi: number): string {
   return (zatoshi / 1e8).toLocaleString("en-US", { maximumFractionDigits: 8 });
 }
+
+/** A block height picked at random between the first block and the newest one. */
+export function randomHeight(tip: number, random: () => number = Math.random): number {
+  return Math.min(Math.max(1, tip), 1 + Math.floor(random() * Math.max(1, tip)));
+}

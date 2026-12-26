@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ClientRouteImport } from './routes/client'
 import { Route as ConvertRouteImport } from './routes/convert'
 import { Route as FeeRouteImport } from './routes/fee'
+import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as HalvingRouteImport } from './routes/halving'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -46,6 +47,11 @@ const ConvertRoute = ConvertRouteImport.update({
 const FeeRoute = FeeRouteImport.update({
   id: '/fee',
   path: '/fee',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlossaryRoute = GlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HalvingRoute = HalvingRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/client': typeof ClientRoute
   '/convert': typeof ConvertRoute
   '/fee': typeof FeeRoute
+  '/glossary': typeof GlossaryRoute
   '/halving': typeof HalvingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/client': typeof ClientRoute
   '/convert': typeof ConvertRoute
   '/fee': typeof FeeRoute
+  '/glossary': typeof GlossaryRoute
   '/halving': typeof HalvingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/client': typeof ClientRoute
   '/convert': typeof ConvertRoute
   '/fee': typeof FeeRoute
+  '/glossary': typeof GlossaryRoute
   '/halving': typeof HalvingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/mcp': typeof McpRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/client'
     | '/convert'
     | '/fee'
+    | '/glossary'
     | '/halving'
     | '/how-it-works'
     | '/mcp'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/client'
     | '/convert'
     | '/fee'
+    | '/glossary'
     | '/halving'
     | '/how-it-works'
     | '/mcp'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/client'
     | '/convert'
     | '/fee'
+    | '/glossary'
     | '/halving'
     | '/how-it-works'
     | '/mcp'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   ClientRoute: typeof ClientRoute
   ConvertRoute: typeof ConvertRoute
   FeeRoute: typeof FeeRoute
+  GlossaryRoute: typeof GlossaryRoute
   HalvingRoute: typeof HalvingRoute
   HowItWorksRoute: typeof HowItWorksRoute
   McpRoute: typeof McpRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/fee'
       fullPath: '/fee'
       preLoaderRoute: typeof FeeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glossary': {
+      id: '/glossary'
+      path: '/glossary'
+      fullPath: '/glossary'
+      preLoaderRoute: typeof GlossaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/halving': {
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientRoute: ClientRoute,
   ConvertRoute: ConvertRoute,
   FeeRoute: FeeRoute,
+  GlossaryRoute: GlossaryRoute,
   HalvingRoute: HalvingRoute,
   HowItWorksRoute: HowItWorksRoute,
   McpRoute: McpRoute,

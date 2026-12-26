@@ -18,8 +18,10 @@ import {
   Menu,
   Moon,
   Pickaxe,
+  BookOpen,
   ScanSearch,
   ScrollText,
+  Search,
   Send,
   Server,
   ShieldCheck,
@@ -28,7 +30,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { SITE_LINKS, type SiteLink } from "@/lib/site-links";
 import { fetchZcashStats } from "@/lib/zcash-stats";
 import { cn } from "@/lib/utils";
@@ -42,6 +50,7 @@ const EXPLORE = [
   { to: "/how-it-works", label: "How it works", icon: FileCode2 },
   { to: "/roadmap", label: "Roadmap", icon: MapIcon },
   { to: "/whitepaper", label: "Whitepaper", icon: ScrollText },
+  { to: "/glossary", label: "Glossary", icon: BookOpen },
 ] as const;
 
 const TOOLS = [
@@ -108,7 +117,12 @@ export function ProjectLink({ link, className }: { link: SiteLink; className?: s
   const Icon = LINK_ICONS[link.id] ?? Link2;
   if (link.href) {
     return (
-      <a href={link.href} target="_blank" rel="noreferrer" className={cn("block hover:opacity-70", className)}>
+      <a
+        href={link.href}
+        target="_blank"
+        rel="noreferrer"
+        className={cn("block hover:opacity-70", className)}
+      >
         <Row icon={Icon}>{link.label}</Row>
       </a>
     );
@@ -131,7 +145,15 @@ export function ProjectLink({ link, className }: { link: SiteLink; className?: s
   );
 }
 
-function NavContent({ theme, onNavigate }: { theme: Theme; onNavigate?: () => void }) {
+function NavContent({
+  theme,
+  onNavigate,
+  onSearch,
+}: {
+  theme: Theme;
+  onNavigate?: () => void;
+  onSearch: () => void;
+}) {
   return (
     <div className="relative z-10 flex min-h-full flex-col gap-8 p-6 text-panel-foreground">
       <Link to="/" onClick={onNavigate} className="block">
@@ -146,6 +168,19 @@ function NavContent({ theme, onNavigate }: { theme: Theme; onNavigate?: () => vo
           Open the tools <ArrowRight />
         </Link>
       </Button>
+
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          onSearch();
+        }}
+        className="-mt-4 flex h-9 w-full items-center gap-3 border border-panel-border px-3 text-left hover:border-panel-foreground"
+      >
+        <Search className="size-4 shrink-0" strokeWidth={1.5} />
+        <span className="label-caps text-[15px]">Quick search</span>
+        <kbd className="ml-auto font-mono text-[11px] text-panel-muted">Ctrl K</kbd>
+      </button>
 
       <nav aria-label="Explore">
         <Chip>Explore</Chip>
@@ -190,7 +225,11 @@ function NavContent({ theme, onNavigate }: { theme: Theme; onNavigate?: () => vo
         aria-label={theme.dark ? "Switch to light mode" : "Switch to dark mode"}
         className="mt-auto flex items-center gap-4 pt-4 text-left hover:text-primary"
       >
-        {theme.dark ? <Sun className="size-4" strokeWidth={1.5} /> : <Moon className="size-4" strokeWidth={1.5} />}
+        {theme.dark ? (
+          <Sun className="size-4" strokeWidth={1.5} />
+        ) : (
+          <Moon className="size-4" strokeWidth={1.5} />
+        )}
         <span className="label-caps text-[15px]">{theme.dark ? "Light mode" : "Dark mode"}</span>
       </button>
     </div>
@@ -207,16 +246,16 @@ function PanelArt({ className }: { className?: string }) {
   );
 }
 
-export function Sidebar({ theme }: { theme: Theme }) {
+export function Sidebar({ theme, onSearch }: { theme: Theme; onSearch: () => void }) {
   return (
     <aside className="panel-dots fixed inset-y-0 left-0 z-30 hidden w-75 overflow-y-auto bg-panel lg:block print:hidden">
       <PanelArt className="inset-x-0 bottom-0 h-[45%] opacity-10" />
-      <NavContent theme={theme} />
+      <NavContent theme={theme} onSearch={onSearch} />
     </aside>
   );
 }
 
-export function MobileBar({ theme }: { theme: Theme }) {
+export function MobileBar({ theme, onSearch }: { theme: Theme; onSearch: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 bg-panel px-4 text-panel-foreground lg:hidden print:hidden">
@@ -224,18 +263,37 @@ export function MobileBar({ theme }: { theme: Theme }) {
         <LogoMark className="size-8 shrink-0" />
         <span className="truncate font-display text-2xl">Zec Client</span>
       </Link>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <button type="button" aria-label="Open menu" className="grid size-10 place-items-center">
-            <Menu className="size-5" />
-          </button>
-        </SheetTrigger>
-        <SheetContent side="left" className="panel-dots w-75 overflow-y-auto border-panel-border bg-panel p-0 text-panel-foreground">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <SheetDescription className="sr-only">Site sections, tools and project links</SheetDescription>
-          <NavContent theme={theme} onNavigate={() => setOpen(false)} />
-        </SheetContent>
-      </Sheet>
+      <div className="flex shrink-0 items-center">
+        <button
+          type="button"
+          aria-label="Quick search"
+          onClick={onSearch}
+          className="grid size-10 place-items-center"
+        >
+          <Search className="size-5" />
+        </button>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <button
+              type="button"
+              aria-label="Open menu"
+              className="grid size-10 place-items-center"
+            >
+              <Menu className="size-5" />
+            </button>
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            className="panel-dots w-75 overflow-y-auto border-panel-border bg-panel p-0 text-panel-foreground"
+          >
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <SheetDescription className="sr-only">
+              Site sections, tools and project links
+            </SheetDescription>
+            <NavContent theme={theme} onNavigate={() => setOpen(false)} onSearch={onSearch} />
+          </SheetContent>
+        </Sheet>
+      </div>
     </header>
   );
 }
@@ -273,7 +331,9 @@ export function RightPanel() {
         </Button>
         <dl className="mt-8 border-t border-dotted border-panel-border pt-4">
           <dt className="label-caps text-[13px] text-panel-muted">Block height</dt>
-          <dd className="mt-1 font-mono text-2xl tabular-nums">{data ? int.format(data.height) : "—"}</dd>
+          <dd className="mt-1 font-mono text-2xl tabular-nums">
+            {data ? int.format(data.height) : "—"}
+          </dd>
         </dl>
       </div>
     </aside>

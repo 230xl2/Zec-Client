@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { splitDuration } from "@/lib/countdown";
 import { FEE_FIELDS, GRACE_ACTIONS, MARGINAL_FEE, estimateFee, type FeeShape } from "@/lib/zcash-fee";
 import { BLOSSOM_HEIGHT, TARGET_SPACING_SECONDS, halvingSchedule, halvingStatus } from "@/lib/zcash-halving";
 import { MINER_SHARE } from "@/lib/zcash-mining";
@@ -21,6 +22,7 @@ import {
   quietClass,
   statsQuery,
   usd,
+  useNow,
 } from "./panel-kit";
 
 type FeeText = Record<keyof FeeShape, string>;
@@ -120,6 +122,42 @@ export function FeePanel() {
           ]}
         />
       </div>
+      <div>
+        <p className={`${captionClass} mb-2`}>Common transactions compared</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[26rem] font-mono text-xs" data-testid="fee-compare">
+            <thead className="text-left text-code-muted">
+              <tr>
+                <th className="pb-2 font-normal">Transaction</th>
+                <th className="pb-2 text-right font-normal">Actions</th>
+                <th className="pb-2 text-right font-normal">Fee in ZEC</th>
+                <th className="pb-2 text-right font-normal">In dollars</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FEE_PRESETS.map((preset) => {
+                const row = estimateFee({
+                  transparentInputs: Number(preset.value.transparentInputs),
+                  transparentOutputs: Number(preset.value.transparentOutputs),
+                  saplingSpends: Number(preset.value.saplingSpends),
+                  saplingOutputs: Number(preset.value.saplingOutputs),
+                  orchardActions: Number(preset.value.orchardActions),
+                });
+                return (
+                  <tr key={preset.label} className="border-t border-code-border">
+                    <td className="py-1.5">{preset.label}</td>
+                    <td className="py-1.5 text-right tabular-nums">{row.logicalActions}</td>
+                    <td className="py-1.5 text-right tabular-nums text-code-keyword">{zatoshiToZec(row.feeZatoshi)}</td>
+                    <td className="py-1.5 text-right tabular-nums">
+                      {price > 0 ? usd((row.feeZatoshi / 1e8) * price) : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
       <p className={noteClass}>
         The ZIP 317 rule: {int.format(MARGINAL_FEE)} zatoshis per action, and never fewer than {GRACE_ACTIONS} actions.
         The fee depends on the transaction's shape, not on the amount sent. Transparent inputs and outputs are
@@ -136,6 +174,8 @@ const UNITS: { value: Unit; label: string }[] = [
 ];
 
 const QUICK_AMOUNTS = ["0.01", "0.1", "1", "10", "100"];
+const REFERENCE_ZEC = [0.01, 0.1, 1, 10, 100, 1000];
+const REFERENCE_USD = [1, 10, 100, 1000, 10_000, 100_000];
 
 export function ConvertPanel() {
   const [amount, setAmount] = useState("1");
@@ -195,6 +235,23 @@ export function ConvertPanel() {
       ) : (
         <Problem>{result.reason}</Problem>
       )}
+      {price > 0 ? (
+        <div className="grid gap-6 border-t border-code-border pt-4 sm:grid-cols-2" data-testid="convert-reference">
+          <div>
+            <p className={`${captionClass} mb-2`}>ZEC in dollars</p>
+            <Facts rows={REFERENCE_ZEC.map((zec) => [`${int.format(zec)} ZEC`, usd(zec * price)])} />
+          </div>
+          <div>
+            <p className={`${captionClass} mb-2`}>Dollars in ZEC</p>
+            <Facts
+              rows={REFERENCE_USD.map((dollars) => {
+                const row = convert(String(dollars), "usd", price);
+                return [`$${int.format(dollars)}`, row.valid ? `${row.zec} ZEC` : "—"];
+              })}
+            />
+          </div>
+        </div>
+      ) : null}
       <p className={noteClass}>
         One ZEC is 100,000,000 zatoshis, the smallest amount the network can move. Dollar amounts are rounded to
         the nearest zatoshi. The price is the live market price from the public Blockchair API
@@ -214,6 +271,36 @@ function duration(seconds: number): string {
   return `${Math.max(1, Math.round(seconds / 3600))} hours`;
 }
 
+const two = (value: number) => String(value).padStart(2, "0");
+
+/** Ticks down to the estimated halving time, once the page is running in the browser. */
+function Countdown({ to }: { to: string }) {
+  const now = useNow();
+  if (now === null) return null;
+  const parts = splitDuration((Date.parse(to) - now) / 1000);
+  const cells: [string, string][] = [
+    [int.format(parts.days), "Days"],
+    [two(parts.hours), "Hours"],
+    [two(parts.minutes), "Minutes"],
+    [two(parts.seconds), "Seconds"],
+  ];
+  return (
+    <div
+      role="timer"
+      aria-label={`About ${parts.days} days and ${parts.hours} hours until the next halving`}
+      className="grid grid-cols-4 gap-px border border-code-border bg-code-border"
+      data-testid="halving-countdown"
+    >
+      {cells.map(([value, label]) => (
+        <div key={label} className="bg-code px-2 py-3 text-center">
+          <p className="font-display text-3xl leading-none tabular-nums text-code-foreground sm:text-4xl">{value}</p>
+          <p className={`${captionClass} mt-1.5`}>{label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const STATE_LABEL = { past: "Done", next: "Next", later: "Later" } as const;
 
 export function HalvingPanel() {
@@ -229,6 +316,7 @@ export function HalvingPanel() {
       {status ? (
         <div className="space-y-4" data-testid="halving-result">
           <p className={headlineClass}>{int.format(status.blocksRemaining)} blocks to go</p>
+          <Countdown to={status.estimatedTime} />
           <div>
             <div
               role="progressbar"

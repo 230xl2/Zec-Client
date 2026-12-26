@@ -232,6 +232,10 @@ export function MiningPanel() {
               ["Mining alone", `One block about every ${wait(estimate.daysPerBlock)}`],
               ["Before the pool fee", `${zatoshiToZec(estimate.zatoshiPerDay)} ZEC per day`],
               [
+                "One whole ZEC takes",
+                profit.netZatoshiPerDay > 0 ? `About ${wait(1e8 / profit.netZatoshiPerDay)} on average` : "Too little to tell",
+              ],
+              [
                 "Break-even ZEC price",
                 profit.powerUsdPerDay > 0 && profit.breakEvenPriceUsd !== null
                   ? `${usd(profit.breakEvenPriceUsd)} covers the electricity${price > 0 ? ` (now ${usd(price)})` : ""}`

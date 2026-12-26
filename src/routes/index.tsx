@@ -32,6 +32,7 @@ const EXPLORE = [
   { to: "/how-it-works", label: "How it works", body: "The design sketches behind the full node." },
   { to: "/roadmap", label: "Roadmap", body: "The stages from design to mainnet readiness." },
   { to: "/whitepaper", label: "Whitepaper", body: "What Zec Client is, how it is built and what it does not do yet." },
+  { to: "/glossary", label: "Glossary", body: "Zcash words such as shielded, memo and zatoshi, explained in plain language." },
 ] as const;
 
 function Index() {
@@ -106,7 +107,7 @@ function Index() {
         <h2 className="h-section">Around the Project</h2>
         <div className="mt-8 grid gap-px border bg-border md:grid-cols-2">
           {EXPLORE.map((item) => (
-            <Link key={item.to} to={item.to} className="group bg-background p-6 transition-colors hover:bg-card">
+            <Link key={item.to} to={item.to} className="group bg-background p-6 transition-colors hover:bg-card md:last:odd:col-span-2">
               <span className="flex items-center justify-between gap-4">
                 <span className="text-3xl leading-none group-hover:text-link">{item.label}</span>
                 <ArrowRight className="size-5 shrink-0 text-link transition-transform group-hover:translate-x-1" />

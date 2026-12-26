@@ -15,6 +15,8 @@ import {
   hashMeetsTarget,
   headerGaps,
   lookup,
+  randomHeight,
+  type BlockHeader,
 } from "@/lib/zcash-chain";
 import { MCP_TOOLS, buildRequest, callTool } from "@/lib/mcp-tools";
 import { MCP_ENDPOINT } from "@/lib/site-links";
@@ -42,6 +44,44 @@ import {
 
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
 const HEADER_COUNTS = ["8", "12", "20"] as const;
+
+/** Bars for the time between blocks, oldest on the left, against the network's target. */
+function GapChart({ headers, gaps }: { headers: BlockHeader[]; gaps: (number | null)[] }) {
+  const bars = headers
+    .map((h, i) => ({ height: h.height, gap: gaps[i] ?? null }))
+    .filter((bar): bar is { height: number; gap: number } => bar.gap !== null)
+    .reverse();
+  if (bars.length < 2) return null;
+  const top = Math.max(TARGET_SPACING_SECONDS * 2, ...bars.map((bar) => bar.gap));
+  const slow = bars.filter((bar) => bar.gap > TARGET_SPACING_SECONDS).length;
+  return (
+    <div data-testid="client-chart">
+      <p className={`${captionClass} mb-2`}>Time between blocks</p>
+      <div
+        role="img"
+        aria-label={`${bars.length} block gaps, ${slow} of them longer than the ${TARGET_SPACING_SECONDS} second target`}
+        className="relative flex h-24 items-end gap-1 border-b border-code-border"
+      >
+        <span
+          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-code-muted"
+          style={{ bottom: `${(TARGET_SPACING_SECONDS / top) * 100}%` }}
+        />
+        {bars.map((bar) => (
+          <span
+            key={bar.height}
+            title={`Block ${int.format(bar.height)}: ${bar.gap}s`}
+            className={`min-w-0 flex-1 ${bar.gap > TARGET_SPACING_SECONDS ? "bg-code-type" : "bg-code-keyword"}`}
+            style={{ height: `${Math.max(2, (bar.gap / top) * 100)}%` }}
+          />
+        ))}
+      </div>
+      <p className={`${noteClass} mt-1.5`}>
+        Oldest on the left. The dashed line is the {TARGET_SPACING_SECONDS}s target; {slow} of {bars.length} blocks
+        took longer.
+      </p>
+    </div>
+  );
+}
 
 export function ClientPanel() {
   const [count, setCount] = useState<string>("8");
@@ -124,6 +164,7 @@ export function ClientPanel() {
               </tbody>
             </table>
           </div>
+          <GapChart headers={headers} gaps={gaps} />
           <ul className="space-y-1.5 font-mono text-xs">
             <Verdict ok={checks.consecutive}>
               {checks.consecutive ? "Heights are consecutive, with no gaps" : "There is a gap in the heights"}
@@ -334,6 +375,11 @@ export function ScanPanel({ query, onSearch }: { query: string; onSearch: (query
     onSuccess: (fresh) => onSearch(String(fresh.height)),
   });
 
+  const random = useMutation({
+    mutationFn: () => client.fetchQuery(statsQuery),
+    onSuccess: (fresh) => onSearch(String(randomHeight(fresh.height))),
+  });
+
   const confirmations = (height: number): string => {
     if (height <= 0) return "None yet";
     if (!stats || stats.height < height) return "—";
@@ -371,6 +417,9 @@ export function ScanPanel({ query, onSearch }: { query: string; onSearch: (query
         <button type="button" className={quietClass} onClick={() => onSearch("1")}>
           First block
         </button>
+        <button type="button" className={quietClass} onClick={() => random.mutate()} disabled={random.isPending}>
+          Random block
+        </button>
         {query ? (
           <button type="button" className={quietClass} onClick={() => onSearch("")}>
             Clear
@@ -378,6 +427,7 @@ export function ScanPanel({ query, onSearch }: { query: string; onSearch: (query
         ) : null}
       </div>
       {latest.isError ? <Problem>{message(latest.error)}</Problem> : null}
+      {random.isError ? <Problem>{message(random.error)}</Problem> : null}
       {search.isError ? <Problem>{message(search.error)}</Problem> : null}
       {query !== "" && search.isPending ? <Waiting>Looking it up on mainnet…</Waiting> : null}
       {result?.kind === "invalid" ? <Problem>{result.reason}</Problem> : null}

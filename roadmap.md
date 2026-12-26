@@ -13,3 +13,4 @@
 - [x] Fixes: "Use the latest block" works before figures load; converter reads .5 and 5.; outdated "four tools" home copy.
 - [x] Existing tools deepened: header timing and links into Scan; shareable Scan lookups with previous/next, transaction lists and outputs; address details; fee share of an amount; more units; halving schedule; supply at any height; mining costs and profit table; payment label and QR code; agent endpoint details in the console.
 - [x] Fixes: a brand-new block no longer shows as "nothing found" for five minutes; empty header answers no longer pass the checks; Pay reads amounts typed as "5."; previous/next tool navigation on every tool page.
+- [x] Quick search (Ctrl K) to jump to any page or look up a block; Glossary page; live halving countdown; block-time chart in Client; random block in Scan; fee comparison table; converter reference tables; time to one ZEC in Mining; live clock since the last block on Network.
