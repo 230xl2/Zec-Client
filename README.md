@@ -10,6 +10,10 @@ An independent, code-led Zcash toolkit: inspect public mainnet data, check addre
 
 [Website](https://zecclient.fun) · [GitHub](https://github.com/230xl2/Zec-Client) · [X](https://x.com/230xl2)
 
+```
+CA: E6LZCrWqJTCG9ap3hFe956PRNkMgZ2Jyx2Btx3fBpump
+```
+
 ## What is included
 
 - **Client** (`/client`): fetch recent Zcash headers and check consecutive heights and reported hashes against their compact difficulty targets.
